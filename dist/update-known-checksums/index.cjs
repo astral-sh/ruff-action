@@ -27248,6 +27248,23 @@ function _getGlobal(key, defaultValue) {
 
 // src/download/checksum/known-checksums.json
 var known_checksums_default = {
+  "aarch64-apple-darwin-0.17.8": "4a03725c823daa642e533db3a50b8d76b11149626ec39b0bcc1ad4b356704f5b",
+  "aarch64-pc-windows-msvc-0.17.8": "fddc23e264ebc264a3cb9bd756de5790aebf207537a21c29b135e8895dedf6b3",
+  "aarch64-unknown-linux-gnu-0.17.8": "331d7d3e4a1c2f2faf54336f796c5b77f31befd57fab370b9eeec02b29c46e19",
+  "aarch64-unknown-linux-musl-0.17.8": "4c2f3c40d424e66fb888fad9b4fdae1f08459f45ddd09bb5b517cbdeac41e2aa",
+  "arm-unknown-linux-musleabihf-0.17.8": "be6cc884fd9d0cc7ee2576712597c7e1c02eff5144ab3b8c5e9844a4bc7f5d0b",
+  "armv7-unknown-linux-gnueabihf-0.17.8": "5bd70cabf09820e0e8261574830ae2329a57924575dcd7770de3325f67539425",
+  "armv7-unknown-linux-musleabihf-0.17.8": "2c26ee0ffc05ed3dec37d1d82de70d51c2b036764b6212ac81a5c51fd0a54471",
+  "i686-pc-windows-msvc-0.17.8": "2683c47a63884575880caa724caa4f7392f50bdcb9f27bfac17f773ff2772649",
+  "i686-unknown-linux-gnu-0.17.8": "6d4de2dd5176db58affd0f9f4909e4d9644caa388bab56e803e83d215c02cc31",
+  "i686-unknown-linux-musl-0.17.8": "e595f00a2e58d874b44081a538a663b597442fd511e5343851828ca0e9b958a0",
+  "powerpc64le-unknown-linux-gnu-0.17.8": "840133b2f9e0279871acd231bafb365d8ee05659605b3661358b2c5532eee344",
+  "riscv64gc-unknown-linux-gnu-0.17.8": "18b85ebbbcfc734c3328a020aa47ff81ce0717adbf234bee4e58a14fda18eac4",
+  "s390x-unknown-linux-gnu-0.17.8": "a7dc20b580d6a2435f6c78ddb2b337e30aa9facd4549e4ea4b03ba420bc5dce3",
+  "x86_64-apple-darwin-0.17.8": "5e195932481573e33ff329a081bf115d0f6aa551d81375810e6a23dcdedf6fb4",
+  "x86_64-pc-windows-msvc-0.17.8": "ed862f3aa59beac013c20006dc283b2b8db9ffe2eae04d2fbe36e2ada9c2bed0",
+  "x86_64-unknown-linux-gnu-0.17.8": "eb8f0373b712c82e328f85665d1db98ca3442c7e3a7bf6ba64bc9cbaaf94d5d5",
+  "x86_64-unknown-linux-musl-0.17.8": "fdd7fac9ac7658db5c045c6683438e08e3f524f9bad68ed7e898b96e3915b96e",
   "aarch64-apple-darwin-0.17.7": "85eeaf4bebec0a151e030f923096612a2a4eb6b55c676a8842f407ad2fac5ccf",
   "aarch64-pc-windows-msvc-0.17.7": "291b2b6f17d5e539e105bf617e9aa19a232b4df2eed7e0d9365a67a02bf3864f",
   "aarch64-unknown-linux-gnu-0.17.7": "e89128ab7eee13d3d641b40098146ad7d4171f70bbb11a358838dc019a9dede3",

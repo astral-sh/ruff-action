@@ -24785,6 +24785,9 @@ function error(message, properties = {}) {
 function warning(message, properties = {}) {
   issueCommand("warning", toCommandProperties(properties), message instanceof Error ? message.toString() : message);
 }
+function notice(message, properties = {}) {
+  issueCommand("notice", toCommandProperties(properties), message instanceof Error ? message.toString() : message);
+}
 function info(message) {
   process.stdout.write(message + os5.EOL);
 }
@@ -29163,6 +29166,62 @@ function getExtension(platform2) {
   return platform2 === "pc-windows-msvc" ? ".zip" : ".tar.gz";
 }
 
+// node_modules/@mattbusel/throng-review/coordinates.mjs
+function* patchCoordinates(patch) {
+  if (typeof patch !== "string") throw new TypeError("expected a file patch");
+  let left = 0, right = 0, oldLine = 0, newLine = 0;
+  let cursor = 0;
+  while (cursor < patch.length) {
+    const end = patch.indexOf("\n", cursor);
+    const row = patch.slice(cursor, end === -1 ? patch.length : end).replace(/\r$/, "");
+    cursor = end === -1 ? patch.length : end + 1;
+    if (row.startsWith("@@")) {
+      left = right = 0;
+      const h = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/.exec(row);
+      if (!h) continue;
+      oldLine = Number(h[1]);
+      newLine = Number(h[3]);
+      left = Number(h[2] ?? 1);
+      right = Number(h[4] ?? 1);
+      if (left && !oldLine || right && !newLine || !Number.isSafeInteger(oldLine + left) || !Number.isSafeInteger(newLine + right)) {
+        left = right = 0;
+      }
+      continue;
+    }
+    if (!left && !right || row.startsWith("\\")) continue;
+    if (row.startsWith("+") && right) {
+      right--;
+      yield { type: "added", oldLine: null, newLine: newLine++ };
+    } else if (row.startsWith("-") && left) {
+      left--;
+      yield { type: "removed", oldLine: oldLine++, newLine: null };
+    } else if ((row.startsWith(" ") || row === "") && left && right) {
+      left--;
+      right--;
+      yield { type: "context", oldLine: oldLine++, newLine: newLine++ };
+    } else {
+      left = right = 0;
+    }
+  }
+}
+
+// src/utils/format-diff.ts
+function formatDiffLocations(diff) {
+  const locations = [];
+  for (const patch of diff.split(/\r?\n\r?\n(?=--- )/)) {
+    const file = /^--- ([^\r\n]+)\r?\n\+\+\+ \1\r?\n@@ /.exec(patch)?.[1];
+    if (!file) continue;
+    for (const row of patchCoordinates(patch)) {
+      if (row.type === "removed") {
+        locations.push({ file, line: row.oldLine });
+        break;
+      }
+    }
+    if (locations.length === 10) break;
+  }
+  return locations;
+}
+
 // src/utils/inputs.ts
 var version = getInput("version");
 var checkSum = getInput("checksum");
@@ -33121,7 +33180,29 @@ function getActionRoot() {
 }
 async function runRuff(ruffExecutablePath, args2, src2) {
   const execArgs = [...splitInput(args2), ...await expandSourceInput(src2)];
-  await exec(ruffExecutablePath, execArgs);
+  if (execArgs[0] !== "format" || !splitInput(args2).includes("--diff")) {
+    await exec(ruffExecutablePath, execArgs);
+    return;
+  }
+  const chunks = [];
+  let remaining = 1024 * 1024;
+  try {
+    await exec(ruffExecutablePath, execArgs, {
+      listeners: {
+        stdout(data) {
+          if (remaining <= 0) return;
+          chunks.push(data.subarray(0, remaining));
+          remaining -= data.length;
+        }
+      }
+    });
+  } finally {
+    for (const { file, line } of formatDiffLocations(
+      Buffer.concat(chunks).toString("utf8")
+    )) {
+      notice("Ruff would reformat this file", { file, startLine: line });
+    }
+  }
 }
 run();
 /*! Bundled license information:

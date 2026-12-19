@@ -121,6 +121,11 @@ you can use the `args` input to overwrite the default value (`check`):
     args: "format --check --diff"
 ```
 
+With `format --diff`, the action also annotates the first replaced or removed
+source line in each of up to ten files in the first MiB of diff output. Pure
+insertions have no replaced source line. The full diff and Ruff's exit status
+are unchanged.
+
 ### Install specific versions
 
 By default this action searches upward from `src` until the workspace root to find the nearest

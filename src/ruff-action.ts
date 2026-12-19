@@ -6,6 +6,7 @@ import {
   downloadVersion,
   tryGetFromToolCache,
 } from "./download/download-version";
+import { formatDiffLocations } from "./utils/format-diff";
 import {
   args,
   checkSum,
@@ -143,7 +144,32 @@ async function runRuff(
   src: string,
 ): Promise<void> {
   const execArgs = [...splitInput(args), ...(await expandSourceInput(src))];
-  await exec.exec(ruffExecutablePath, execArgs);
+  if (execArgs[0] !== "format" || !splitInput(args).includes("--diff")) {
+    await exec.exec(ruffExecutablePath, execArgs);
+    return;
+  }
+
+  // Keep streaming Ruff output. Only retain a bounded prefix for annotations.
+  const chunks: Buffer[] = [];
+  let remaining = 1024 * 1024;
+  try {
+    await exec.exec(ruffExecutablePath, execArgs, {
+      listeners: {
+        stdout(data) {
+          if (remaining <= 0) return;
+          chunks.push(data.subarray(0, remaining));
+          remaining -= data.length;
+        },
+      },
+    });
+  } finally {
+    // Ruff exits nonzero when the formatter proposes changes.
+    for (const { file, line } of formatDiffLocations(
+      Buffer.concat(chunks).toString("utf8"),
+    )) {
+      core.notice("Ruff would reformat this file", { file, startLine: line });
+    }
+  }
 }
 
 run();
